@@ -6,6 +6,7 @@ import { splitName, description } from './naming.js';
 import { expectedTags } from './tags.js';
 import { computeStock } from './pricing.js';
 import { eur, money } from './plan.js';
+import { seoTitle, seoDescription } from './seo/meta.js';
 
 /**
  * @param {Array} items novedades de planNewProducts (con .pricing)
@@ -73,10 +74,7 @@ export async function createNewArrivals(items, locationId, { dryRun }) {
             status: 'ACTIVE',
             tags: [...tags, r.newArrivalTag],
             descriptionHtml: description(g.title, tags[2] || brand, gender, type, config.rules.freeShippingFrom),
-            seo: {
-              title: `${g.title} | Nina Beauty`.slice(0, 70),
-              description: `Compra ${g.title} de ${tags[2] || brand} al mejor precio. Perfume 100 % original con envío gratis en España.`.slice(0, 320),
-            },
+            seo: { title: seoTitle(g.title), description: seoDescription({ title: g.title }) },
             productOptions: [{ name: g.option, values: g.items.map((p) => ({ name: p.label })) }],
             files: g.items[0].image ? [{ originalSource: g.items[0].image, contentType: 'IMAGE', alt: g.title }] : [],
             variants: g.items.map((p) => ({

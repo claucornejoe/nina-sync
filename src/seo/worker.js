@@ -8,6 +8,7 @@ import { askJson, aiPaused } from './openai.js';
 import { ruleCategory, googleGender, isGtin } from './categories.js';
 import { SCHEMA, buildPrompt, renderDescription, isReplaceable, stripRedundant } from './describe.js';
 import { placeholderMedia, logoUrl, realImageFor } from './images.js';
+import { metaFix } from './meta.js';
 
 // Productos sin categoría posible: no se reintenta con IA hasta pasadas 24 h.
 const catFailed = new Map();
@@ -37,7 +38,8 @@ export function needs(p, { capReached = false } = {}) {
   const barcodes = p.variants.filter((v) => !v.barcodes.length && isGtin(v.sku));
   const cleanup = !!p.aiDescription && stripRedundant(p.descriptionHtml) !== p.descriptionHtml;
   const image = !(imgFailed.get(p.id) > Date.now()) && !!logoUrl() && placeholderMedia(p).length > 0;
-  return { category, description, google, barcodes, image, cleanup, any: category || description || google || image || cleanup || barcodes.length > 0 };
+  const meta = seo.meta && !!p.seo ? metaFix(p) : null; // título SEO y meta descripción (sin IA)
+  return { category, description, google, barcodes, image, cleanup, meta, any: category || description || google || image || cleanup || !!meta || barcodes.length > 0 };
 }
 
 // ---- Categoría con IA para lo que no es perfume ----
@@ -124,6 +126,14 @@ export async function processProduct(productId, { origin = 'manual', preview = f
     if (n.cleanup && !update.descriptionHtml) {
       update.descriptionHtml = stripRedundant(p.descriptionHtml);
       out.note = [out.note, 'Quitadas líneas repetidas de la descripción'].filter(Boolean).join(' · ');
+    }
+
+    // Título SEO y meta descripción. Si en esta pasada cambia la descripción, la meta se hace con la nueva.
+    if (n.meta) {
+      const fix = update.descriptionHtml ? metaFix({ ...p, descriptionHtml: update.descriptionHtml }) || n.meta : n.meta;
+      update.seo = fix;
+      out.meta = true;
+      out.note = [out.note, `SEO: ${[fix.title ? 'título' : '', fix.description ? 'meta descripción' : ''].filter(Boolean).join(' y ')}`].filter(Boolean).join(' · ');
     }
 
     if (n.google) {
