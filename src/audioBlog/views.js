@@ -36,7 +36,21 @@ function articleCard(a, { est, running, hasVoice, current }) {
 </div>`;
 }
 
-export function audioPage({ hasKey, voices, voicesError, voiceId, model, sub, articles, state, notice, sampleUrl }) {
+function autoCard(auto, busy) {
+  if (!auto) return '';
+  const { cfg, state: st, log, dryRun } = auto;
+  const que = [cfg.cover ? 'la portada (Magnific)' : '', cfg.audio ? 'el audio (ElevenLabs)' : ''].filter(Boolean).join(' y ');
+  const filas = log.map((x) => `<li>${x.ok ? icon('check', 14) : '<span class="err">Falló</span>'} ${x.tipo === 'portada' ? 'Portada' : 'Audio'} · ${esc(x.titulo || '')} · ${fecha(x.fecha)}${x.ok ? '' : ` · <span class="err">${esc(x.nota || '')}</span>`}</li>`).join('');
+  return `<div class="card" style="margin-top:14px">
+  <b>Blog automático</b> ${cfg.on ? '<span class="chip ok">Activado</span>' : '<span class="chip prueba">Apagado</span>'}${dryRun ? ' <span class="chip prueba">Modo prueba</span>' : ''}
+  <p class="sub">${cfg.on ? `Cada hora, a los artículos publicados en los últimos ${n(cfg.days)} días que no los tengan, Nina Sync les pone ${que} sin pulsar nada. Tope: ${n(cfg.maxWeek)} de cada por semana.` : `Apagado: para que al publicar un artículo se le pongan solos ${que}, añade <code>BLOG_AUTO=true</code> en Railway → Variables.`} Los artículos antiguos no se tocan.</p>
+  ${st.note ? `<p class="sub">Último repaso${st.last ? ` (${fecha(st.last)})` : ''}: ${esc(st.note)}</p>` : ''}
+  ${filas ? `<ul class="sub" style="margin:8px 0 0 18px;padding:0">${filas}</ul>` : ''}
+  <div class="acc"><form method="post" action="/audio-blog/auto"><button class="btn ghost" ${busy || st.running ? 'disabled' : ''}>Revisar ahora · gasta créditos si hay algo pendiente</button></form></div>
+</div>`;
+}
+
+export function audioPage({ hasKey, voices, voicesError, voiceId, model, sub, articles, state, notice, sampleUrl, auto }) {
   const css = `<style>
 .art{margin-top:16px}.art .cab{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .art audio{width:100%;margin:14px 0 6px}
@@ -74,6 +88,7 @@ ${hasKey ? `<div class="card" style="margin-top:14px">
   ${sampleUrl ? `<audio controls autoplay src="${esc(sampleUrl)}" style="width:100%;margin-top:12px"></audio>` : ''}
   <p class="sub">Para una voz con acento de España: en ElevenLabs → Voices → Explore, filtra por idioma «Spanish» y acento «Peninsular / Spain», pulsa «Add to my voices» y recarga esta página. ${!voiceId ? '<b>Aún no has elegido voz.</b>' : ''}</p>` : !voicesError ? '<p class="sub">Tu cuenta aún no tiene voces.</p>' : ''}
 </div>` : ''}
+${autoCard(auto, state.running)}
 <h2 style="margin-top:26px">Artículos de Nina Blog</h2>
 ${articles.length ? articles.map((a) => articleCard(a.article, { est: a.est, running: state.running, hasVoice: hasKey && !!voiceId, current: state.articleId })).join('') : '<p class="sub">No hay artículos.</p>'}`;
   return shell('Escuchar artículo', 'audioblog', body, { refresh: state.running });

@@ -18,7 +18,8 @@ export async function listArticles() {
     const d = await gql(
       `query($q: String!) { blogs(first: 1, query: $q) { nodes { id handle title articles(first: 100, reverse: true) { nodes {
         id title handle summary body isPublished publishedAt updatedAt image { url }
-        metafield(namespace: "${NS}", key: "${KEY}") { value } } } } } }`,
+        metafield(namespace: "${NS}", key: "${KEY}") { value }
+        portada: metafield(namespace: "${NS}", key: "portada_prompt") { value } } } } } }`,
       { q: `handle:${BLOG_HANDLE}` },
     );
     const blog = d.blogs.nodes[0];
@@ -31,7 +32,7 @@ export async function listArticles() {
           audio = { url: j.url, fileId: j.fileId, dur: j.dur, voz: j.voz, vozId: j.vozId, modelo: j.modelo, hash: j.hash, fecha: j.fecha, frases: j.s?.length || 0 };
         } catch { audio = { roto: true }; }
       }
-      return { id: a.id, title: a.title, handle: a.handle, summary: a.summary, body: a.body, isPublished: a.isPublished, updatedAt: a.updatedAt, image: a.image?.url || '', audio };
+      return { id: a.id, title: a.title, handle: a.handle, summary: a.summary, body: a.body, isPublished: a.isPublished, publishedAt: a.publishedAt, updatedAt: a.updatedAt, image: a.image?.url || '', coverPrompt: a.portada?.value || '', audio };
     });
   } catch (e) { throw scopeHint(e); }
 }
@@ -96,5 +97,17 @@ export async function removeAudio(articleId) {
       `mutation($m: [MetafieldIdentifierInput!]!) { metafieldsDelete(metafields: $m) { userErrors { field message } } }`,
       { m: [{ ownerId: articleId, namespace: NS, key: KEY }] },
     );
+  } catch (e) { throw scopeHint(e); }
+}
+
+/** Pone la imagen de portada del artículo. Shopify descarga la imagen de esa dirección y guarda su copia. */
+export async function setCover(articleId, url, altText) {
+  try {
+    const d = await gql(
+      `mutation($id: ID!, $a: ArticleUpdateInput!) { articleUpdate(id: $id, article: $a) { article { id image { url } } userErrors { field message code } } }`,
+      { id: articleId, a: { image: { url, altText } } },
+    );
+    if (d.articleUpdate.userErrors.length) throw new Error('articleUpdate: ' + JSON.stringify(d.articleUpdate.userErrors));
+    return d.articleUpdate.article?.image?.url || '';
   } catch (e) { throw scopeHint(e); }
 }

@@ -146,6 +146,30 @@ El tema (sección `nina-blog-articulo`) solo enseña el botón si el artículo t
 | `ELEVENLABS_MODEL` | `eleven_multilingual_v2` | Modelo por defecto |
 | `AUDIO_BLOG_HANDLE` | `nina-blog` | Blog cuyos artículos se leen |
 
+### Blog automático (portada y audio al publicar)
+
+Decisión de Clau (2026-11-30): el artículo semanal se publica solo y Nina Sync le pone la portada y el audio sin pulsar nada.
+Cada hora (minuto 20), a los artículos de Nina Blog **publicados en los últimos 7 días** que no los tengan:
+
+- **Portada** con Magnific, solo con texto y en 16:9 (mismo modelo que Fotos con IA, sin foto de partida). El prompt es el
+  metacampo `nina.portada_prompt` del artículo (texto) si existe; si no, una plantilla con el título. Siempre se le añade
+  «sin texto, sin logotipos, sin marcas, sin personas reconocibles», para que no parezca la foto de un producto real.
+  Shopify guarda su copia de la imagen como portada del artículo.
+- **Audio** de «Escuchar artículo» con la voz y el modelo elegidos en el panel.
+
+Está **apagado por defecto** porque gasta créditos sin preguntar: se enciende con `BLOG_AUTO=true`. Tope de 2 portadas y
+2 audios por semana; un artículo que falla 3 veces se deja para hacerlo a mano; los artículos antiguos no se tocan; con
+`DRY_RUN=true` solo dice lo que haría. La tarjeta «Blog automático» de `/audio-blog` enseña el estado, lo último que hizo
+y el botón «Revisar ahora». Código en `src/blogAuto/`.
+
+| Variable | Por defecto | Para qué |
+|---|---|---|
+| `BLOG_AUTO` | `false` | `true` enciende el repaso de cada hora |
+| `BLOG_AUTO_PORTADA` / `BLOG_AUTO_AUDIO` | `true` | `false` apaga solo la portada o solo el audio |
+| `BLOG_AUTO_DIAS` | 7 | Solo artículos publicados en los últimos N días |
+| `BLOG_AUTO_MAX_SEMANA` | 2 | Tope de portadas y de audios en 7 días |
+| `BLOG_PORTADA_PROMPT` | plantilla | Prompt de portada cuando el artículo no trae el suyo (`{titulo}` = título) |
+
 ## Pedidos BTS (botón «Enviar a BTS»)
 - Cada 15 minutos Nina Sync busca los pedidos pagados y sin enviar de Shopify y los muestra en **Pedidos BTS**. No se envía nada a BTS hasta pulsar «Enviar a BTS» (Clau, 2026-11-27).
 - Al pulsarlo: elige el envío más barato de `getShippingPrices` y crea el pedido con `setCreateOrder` (dropshipping=1, pago `BTS_ORDER_PAYMENT`, por defecto `wallet`). BTS no tiene modo de prueba: es un pedido real.
