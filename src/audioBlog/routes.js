@@ -6,6 +6,7 @@ import * as sh from './shopify.js';
 import { state, generate, estimate, remove } from './worker.js';
 import { audioPage } from './views.js';
 import { esc } from '../views.js';
+import { autoStatus } from '../blogAuto/index.js';
 
 let notice = null;
 let sample = null; // { token, buf }
@@ -44,7 +45,7 @@ export async function mountAudioBlog(app, auth) {
     }
     const n = notice;
     notice = null;
-    res.send(audioPage({ hasKey, voices, voicesError, voiceId: cfg.voiceId, model: cfg.model, sub, articles, state, notice: n, sampleUrl: sample ? `/audio-blog/muestra/${sample.token}` : '' }));
+    res.send(audioPage({ hasKey, voices, voicesError, voiceId: cfg.voiceId, model: cfg.model, sub, articles, state, notice: n, sampleUrl: sample ? `/audio-blog/muestra/${sample.token}` : '', auto: await autoStatus() }));
   }));
 
   app.post('/audio-blog/voz', auth, safe(async (req, res) => {

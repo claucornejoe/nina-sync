@@ -40,14 +40,28 @@ export function requestBody(imageUrl, mimeType, prompt) {
   return { prompt, reference_images: [{ image: imageUrl, mime_type: mimeType }], aspect_ratio: '1:1', resolution: RESOLUTION() };
 }
 
+/** Solo texto, sin foto de referencia: para las portadas de Nina Blog. */
+export function textBody(prompt, aspectRatio = '16:9') {
+  return { prompt, aspect_ratio: aspectRatio, resolution: RESOLUTION() };
+}
+
 /** Manda la foto (URL pública) y el prompt; espera hasta 4 minutos. Devuelve { url, model }. */
 export async function generate(imageUrl, mimeType, prompt) {
+  return submit(requestBody(imageUrl, mimeType, prompt));
+}
+
+/** Crea una imagen solo con el prompt (sin foto de partida). Devuelve { url, model }. */
+export async function generateFromText(prompt, aspectRatio = '16:9') {
+  return submit(textBody(prompt, aspectRatio));
+}
+
+async function submit(body) {
   if (!magnificKey()) throw Object.assign(new Error('Falta MAGNIFIC_API_KEY en Railway'), { fatal: true });
   let t;
   let model;
   for (const m of candidates()) {
     try {
-      t = await call('POST', `/v1/ai/${m.path}`, requestBody(imageUrl, mimeType, prompt));
+      t = await call('POST', `/v1/ai/${m.path}`, body);
       model = m;
       break;
     } catch (e) {

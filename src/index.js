@@ -17,6 +17,7 @@ import { mountForum } from './forum/routes.js';
 import { mountCompetition } from './competition/routes.js';
 import { mountFotosIa } from './fotosia/routes.js';
 import { mountAudioBlog } from './audioBlog/routes.js';
+import { mountBlogAuto } from './blogAuto/index.js';
 
 if (!config.panelPassword) throw new Error('Falta PANEL_PASSWORD');
 await db.migrate();
@@ -96,6 +97,7 @@ await mountForum(app, auth); // Foro Nina: preguntas y consejos de clientas en /
 await mountCompetition(app, auth); // Tus precios frente a Google Shopping España
 await mountFotosIa(app, auth); // Fotos con IA (Nano Banana en Magnific) para los productos que solo tienen el logo
 await mountAudioBlog(app, auth); // «Escuchar artículo» en Nina Blog: audio de ElevenLabs con la palabra resaltada
+mountBlogAuto(app, auth); // Blog automático: portada (Magnific) y audio (ElevenLabs) al publicar un artículo
 await mountBtsOrders(app, auth); // Pedidos pagados → BTS con el botón «Enviar a BTS» y seguimiento de vuelta a Shopify
 await mountWelcome(app, auth); // Correo de bienvenida a cada nueva suscriptora (BIENVENIDA3, blog, foro)
 app.get('/recien-llegados', auth, async (_req, res) => res.send(views.newArrivalsPage(await db.activeNewArrivals())));
