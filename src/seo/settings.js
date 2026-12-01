@@ -23,6 +23,8 @@ export const seo = {
   // Productos con esta etiqueta no se tocan (ni categoría ni descripción).
   skipTag: process.env.SEO_SKIP_TAG || 'seo-manual',
   shopName: process.env.SHOP_NAME || 'Nina Beauty',
+  // Título SEO y meta descripción sin IA (src/seo/meta.js). SEO_META=false lo apaga.
+  meta: process.env.SEO_META !== 'false',
 };
 
 /** PUBLIC_URL con https:// y sin barra final (Shopify rechaza direcciones sin https). */

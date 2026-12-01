@@ -2,6 +2,7 @@
 import { gql } from '../shopify.js';
 
 const PRODUCT_FIELDS = `id title vendor productType tags status descriptionHtml createdAt totalInventory
+  seo { title description }
   category { id name fullName }
   gGender: metafield(namespace: "mm-google-shopping", key: "gender") { value }
   gAge: metafield(namespace: "mm-google-shopping", key: "age_group") { value }
@@ -21,6 +22,7 @@ const shape = (p) => ({
   createdAt: p.createdAt,
   totalInventory: p.totalInventory ?? 0,
   descriptionHtml: p.descriptionHtml,
+  seo: { title: p.seo?.title || '', description: p.seo?.description || '' },
   category: p.category,
   google: { gender: p.gGender?.value, ageGroup: p.gAge?.value, condition: p.gCond?.value },
   aiDescription: p.ninaDesc?.value || null,
