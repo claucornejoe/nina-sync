@@ -13,6 +13,7 @@ import { mountLoyalty } from './loyalty/routes.js';
 import { mountStockAlerts } from './stockAlerts/routes.js';
 import { mountBtsOrders } from './btsOrders/routes.js';
 import { mountWelcome } from './welcome/index.js';
+import { mountGoogleShopping } from './googleShopping/index.js';
 import { mountForum } from './forum/routes.js';
 import { mountCompetition } from './competition/routes.js';
 import { mountFotosIa } from './fotosia/routes.js';
@@ -99,6 +100,7 @@ await mountFotosIa(app, auth); // Fotos con IA (Nano Banana en Magnific) para lo
 await mountAudioBlog(app, auth); // «Escuchar artículo» en Nina Blog: audio de ElevenLabs con la palabra resaltada
 mountBlogAuto(app, auth); // Blog automático: portada (Magnific) y audio (ElevenLabs) al publicar un artículo
 await mountBtsOrders(app, auth); // Pedidos pagados → BTS con el botón «Enviar a BTS» y seguimiento de vuelta a Shopify
+mountGoogleShopping(app, auth); // Fuera de Google Shopping los productos que solo tienen foto provisional
 await mountWelcome(app, auth); // Correo de bienvenida a cada nueva suscriptora (BIENVENIDA3, blog, foro)
 app.get('/recien-llegados', auth, async (_req, res) => res.send(views.newArrivalsPage(await db.activeNewArrivals())));
 
