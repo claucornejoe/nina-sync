@@ -186,3 +186,10 @@ Cada 15 minutos Nina Sync busca clientas recién suscritas al correo (sin pedido
 
 - `BIENVENIDA_ACTIVO=false` lo apaga.
 - `BIENVENIDA_CRON` cambia la frecuencia (por defecto `*/15 * * * *`).
+
+## Google Shopping sin fotos provisionales (`/google-shopping`)
+
+Cada noche (04:50, hora de España) los productos que solo tienen foto provisional (logo Nina, `sin-foto*.png`, «no image» de BTS) se quitan del canal **Google & YouTube**, y vuelven a ponerse solos en cuanto tienen foto real. Google rechaza las fichas con logo y muchas fichas rechazadas bajan la confianza de la tienda en Merchant Center. En ninabeauty.es siguen a la venta. Botón «Revisar ahora» en `/google-shopping`.
+
+- `GOOGLE_SIN_FOTO=false` lo apaga. `GOOGLE_SIN_FOTO_CRON` cambia la hora (por defecto `50 4 * * *`).
+- Permiso de la app de Shopify: `write_publications` (el mismo que usa «Recién llegados» para publicar).
