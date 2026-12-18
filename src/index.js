@@ -19,6 +19,7 @@ import { mountCompetition } from './competition/routes.js';
 import { mountFotosIa } from './fotosia/routes.js';
 import { mountAudioBlog } from './audioBlog/routes.js';
 import { mountBlogAuto } from './blogAuto/index.js';
+import { mountEnvioPaises } from './envioPaises/index.js';
 
 if (!config.panelPassword) throw new Error('Falta PANEL_PASSWORD');
 await db.migrate();
@@ -102,6 +103,7 @@ mountBlogAuto(app, auth); // Blog automático: portada (Magnific) y audio (Eleve
 await mountBtsOrders(app, auth); // Pedidos pagados → BTS con el botón «Enviar a BTS» y seguimiento de vuelta a Shopify
 mountGoogleShopping(app, auth); // Fuera de Google Shopping los productos que solo tienen foto provisional
 await mountWelcome(app, auth); // Correo de bienvenida a cada nueva suscriptora (BIENVENIDA3, blog, foro)
+mountEnvioPaises(app, auth); // Solo consulta: precio y plazo de BTS a Alemania, Italia, Francia y Portugal
 app.get('/recien-llegados', auth, async (_req, res) => res.send(views.newArrivalsPage(await db.activeNewArrivals())));
 
 // ---- Automática cada 4 horas ----

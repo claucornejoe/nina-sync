@@ -192,6 +192,7 @@ ${refresh ? '<meta http-equiv="refresh" content="15">' : ''}
   ${link('/pedidos-bts', 'pedidosbts', 'box', 'Pedidos BTS')}
   ${link('/ofertas', 'ofertas', 'tag', 'Ofertas')}
   ${link('/recien-llegados', 'nuevos', 'spark', 'Recién llegados')}
+  ${link('/envio-paises', 'envio', 'box', 'Envío a otros países')}
   ${link('/competencia', 'competencia', 'euro', 'Competencia')}
   ${link('/seo', 'seo', 'layers', 'Google y descripciones')}
   ${link('/fotos-ia', 'fotosia', 'image', 'Fotos con IA')}
